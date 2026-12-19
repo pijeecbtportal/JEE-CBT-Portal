@@ -206,6 +206,74 @@ ${_extraHtml}<h2>Visual Performance</h2><div class="cg">${g1}${g2}${g3}${g4}</di
 <h2>Question-by-Question Summary</h2><table><tr><th>Q</th><th>Chapter</th><th>Type</th><th>Status</th><th>Your answer</th><th>Correct</th><th>Marks</th><th>Time</th></tr>${rows.map(r=>`<tr><td>${r.n}</td><td>${esc(r.chapter)}</td><td>${r.type}</td><td>${r.st}</td><td>${esc(ansText(r.q,r.a))}</td><td>${esc(corText(r.q))}</td><td>${r.m}</td><td>${r.t}s</td></tr>`).join('')}</table>
 <h2>Detailed Solutions – ${all?'All Questions':'Incorrect & Unattempted'}</h2>${rows.filter(r=>all||r.st==='Incorrect'||r.st==='Unattempted').map(sol).join('')||'<p>Nothing to show – all questions correct!</p>'}`;
 document.body.appendChild(root);const done=()=>{root.remove();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),500)}
+function AIChat({hist,book}){
+const [key,setKey]=useState(()=>{try{return LS.getItem('nta_gkey')||''}catch(e){return ''}});
+const [prof,setProf]=useState(()=>{try{return LS.getItem('nta_aiprofile')||''}catch(e){return ''}});
+const [cfg,setCfg]=useState(!key);
+const [inp,setInp]=useState('');
+const [img,setImg]=useState(null);
+const [busy,setBusy]=useState(false);
+const [msgs,setMsgs]=useState(()=>{try{const s=JSON.parse(LS.getItem('nta_aichat')||'[]');if(s.length)return s}catch(e){}return [{r:'ai',t:'Ask me any doubt (type or paste a screenshot), or ask about your test scores, trends, and weak chapters.'}]});
+useEffect(()=>{try{LS.setItem('nta_aichat',JSON.stringify(msgs.slice(-20).map(({r,t})=>({r,t}))))}catch(e){}},[msgs]);
+const saveKey=v=>{setKey(v);try{LS.setItem('nta_gkey',v.trim())}catch(e){}};
+const saveProf=v=>{setProf(v);try{LS.setItem('nta_aiprofile',v)}catch(e){}};
+const readImg=f=>{if(!f||!f.type.startsWith('image/'))return;const rd=new FileReader();rd.onload=()=>{const url=String(rd.result);setImg({url,mime:f.type,data:url.split(',')[1]})};rd.readAsDataURL(f)};
+const onPaste=e=>{const items=e.clipboardData?.items||[];for(const it of items){if(it.type.startsWith('image/')){readImg(it.getAsFile());break}}};
+const ctx=useMemo(()=>{
+const pTxt=prof.trim()?`Student Profile & Goals:\n${prof.trim()}\n\n`:'';
+if(!hist||!hist.length)return pTxt+'The student has no completed test attempts saved yet.';
+const ch={},subAll={};
+const tests=hist.map((h,i)=>{
+const sm={};(h.rows||[]).forEach(r=>{
+const sb=r.sub||'Other',ck=sb+' - '+(r.chapter||'General');
+const g=ch[ck]=ch[ck]||{a:0,c:0,w:0,u:0,neg:0,t:0,n:0};g.n++;g.t+=r.t||0;
+const sg=sm[sb]=sm[sb]||{s:0,mx:0,c:0,w:0,a:0};sg.s+=r.m||0;sg.mx+=r.max||0;
+const SA=subAll[sb]=subAll[sb]||{s:0,mx:0,a:0,c:0};SA.s+=r.m||0;SA.mx+=r.max||0;
+if(r.st==='Unattempted')g.u++;
+else{g.a++;sg.a++;SA.a++;if(r.st==='Correct'||r.st==='Partial'){g.c++;sg.c++;SA.c++}else{g.w++;sg.w++;if(r.m<0)g.neg-=r.m}}
+});
+const sLine=Object.entries(sm).map(([k,v])=>`${k}:${v.s}/${v.mx}(${v.a?Math.round(v.c/v.a*100):0}%)`).join(', ');
+return `#${i+1} ${h.title} [${new Date(h.date).toLocaleDateString()}]: ${h.total}/${h.max}, Acc ${h.acc}%, Time ${Math.round((h.taken||0)/60)}m | ${sLine}`;
+});
+const chArr=Object.entries(ch).filter(([,g])=>g.a>0).sort((a,b)=>(a[1].c/a[1].a)-(b[1].c/b[1].a)||b[1].neg-a[1].neg);
+const chStr=chArr.map(([k,g])=>`${k}: ${Math.round(g.c/g.a*100)}% (${g.c}/${g.a} att, ${g.u} skip, -${g.neg} neg, avg ${Math.round(g.t/g.n)}s)`).join('\n');
+const subStr=Object.entries(subAll).map(([k,v])=>`${k}: ${v.s}/${v.mx} (${v.a?Math.round(v.c/v.a*100):0}% acc)`).join(' | ');
+const nb=(book||[]).map(b=>`${b.title} Q${b.n} [${b.chapter}]`).join('; ');
+return `${pTxt}Cumulative Subject Stats: ${subStr}\n\nAll Completed Tests (${hist.length}):\n${tests.join('\n')}\n\nAll Chapter Stats (weakest first):\n${chStr||'None'}\n\nMistake Notebook (${(book||[]).length}): ${nb||'Empty'}`;
+},[hist,book,prof]);
+const send=async q=>{
+const text=(q||inp).trim();const pic=img;if((!text&&!pic)||busy)return;
+if(!key.trim()){setCfg(true);setMsgs(m=>[...m,{r:'ai',t:'Please paste your Gemini API key inside ⚙ Setup first.'}]);return}
+setInp('');setImg(null);setBusy(true);
+setMsgs(m=>[...m,{r:'user',t:text||'(Screenshot attached)',img:pic?.url||null}]);
+try{
+const sys=`You are a sharp, encouraging personal JEE Main & Advanced tutor inside the student's CBT portal. You know the student's profile, complete test history, subject scores, chapter accuracy, negative-mark leaks, and mistake notebook below. Format all math cleanly using LaTeX $...$ or $$...$$. Solve step-by-step and give concrete advice.\n\n${ctx}`;
+const histBody=msgs.slice(-10).map(m=>({role:m.r==='user'?'user':'model',parts:[{text:m.t}]}));
+const parts=[];if(text)parts.push({text});else parts.push({text:'Solve this question clearly step-by-step and highlight the final answer.'});
+if(pic)parts.push({inline_data:{mime_type:pic.mime,data:pic.data}});
+histBody.push({role:'user',parts});
+const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key.trim())}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:histBody})});
+const data=await res.json();
+if(!res.ok)throw new Error(data.error?.message||'API error '+res.status);
+const reply=data.candidates?.[0]?.content?.parts?.[0]?.text||'No response received.';
+setMsgs(m=>[...m,{r:'ai',t:reply}]);
+}catch(e){setMsgs(m=>[...m,{r:'ai',t:'Error: '+e.message}])}
+setBusy(false)};
+const clrChat=()=>{const init=[{r:'ai',t:'Chat cleared. Ask any doubt or attach a screenshot!'}];setMsgs(init);try{LS.setItem('nta_aichat',JSON.stringify(init))}catch(e){}};
+return html`<div className="card">
+<div className="row" style=${{justifyContent:'space-between'}}><h3>🤖 Personal AI Tutor &amp; Doubt Clearer</h3><div className="row"><button className="btn" onClick=${clrChat}>Clear</button><button className="btn" onClick=${()=>setCfg(!cfg)}>⚙ Setup${key?' ✓':''}</button></div></div>
+${cfg&&html`<div style=${{margin:'6px 0',padding:8,border:'1px solid var(--bd)',borderRadius:4,background:'var(--bg)'}}>
+<div className="mut" style=${{fontSize:12,marginBottom:3}}>Gemini API Key (saved in this browser only — never uploaded to GitHub):</div>
+<input type="password" value=${key} onChange=${e=>saveKey(e.target.value)} placeholder="AIza..." style=${{width:'100%',padding:6,marginBottom:8,border:'1px solid var(--bd)',borderRadius:4,background:'var(--card)',color:'var(--fg)'}}/>
+<div className="mut" style=${{fontSize:12,marginBottom:3}}>About you / Goals (so AI knows you properly):</div>
+<textarea rows="2" value=${prof} onChange=${e=>saveProf(e.target.value)} placeholder="e.g. Name: Aarav, Class 11, Target: JEE Main 220+, Struggling with Maths speed & home test focus."></textarea>
+</div>`}
+<div style=${{maxHeight:300,overflowY:'auto',border:'1px solid var(--bd)',borderRadius:4,padding:8,margin:'8px 0',background:'var(--bg)'}}>${msgs.map((m,i)=>html`<div key=${i} style=${{marginBottom:8,textAlign:m.r==='user'?'right':'left'}}><div style=${{display:'inline-block',maxWidth:'92%',textAlign:'left',padding:'6px 10px',borderRadius:6,background:m.r==='user'?'var(--pri)':'var(--card)',color:m.r==='user'?'#fff':'var(--fg)',border:m.r==='user'?'none':'1px solid var(--bd)'}}>${m.img&&html`<img src=${m.img} style=${{maxWidth:220,borderRadius:4,display:'block',marginBottom:4}}/>`}<${Mx} tag="div" t=${m.t}/></div></div>`)}${busy&&html`<div className="mut">Thinking…</div>`}</div>
+${img&&html`<div className="row" style=${{marginBottom:6}}><img src=${img.url} style=${{height:52,borderRadius:4,border:'1px solid var(--bd)'}}/><button className="btn" onClick=${()=>setImg(null)}>✕ Remove</button></div>`}
+<div className="row" style=${{marginBottom:6}}>${['Analyze my full progress','My weakest chapters & plan','How to cut negative marks?'].map(s=>html`<button key=${s} className="btn" style=${{fontSize:11,padding:'4px 8px'}} onClick=${()=>send(s)}>${s}</button>`)}</div>
+<div className="row" style=${{flexWrap:'nowrap'}}><label className="btn" title="Attach screenshot">📎<input type="file" accept="image/*" hidden onChange=${e=>readImg(e.target.files[0])}/></label><input type="text" value=${inp} onChange=${e=>setInp(e.target.value)} onPaste=${onPaste} onKeyDown=${e=>e.key==='Enter'&&send()} placeholder="Ask any doubt or Ctrl+V a screenshot..."/><button className="btn p" disabled=${busy} onClick=${()=>send()}>Send</button></div>
+</div>`}
+
 function Home(p){const [sch,setSch]=useState({s:'',e:''});const [bk,setBk]=useState('');const [note,setNote]=useState('');const [nbOpen,setNbOpen]=useState(false);const [book,setBook]=useState(()=>ld('nta_book',[]));const [dl,setDl]=useState('');
 const onLoad=(t,s)=>{let w=null;if(sch.s&&sch.e){w={start:sch.s+':00+05:30',end:sch.e+':00+05:30'};if(!(Date.parse(w.end)>Date.parse(w.start))){setNote('Deactivation End must be after Activation Start.');return}}else if(sch.s||sch.e){setNote('Set both Activation Start and Deactivation End, or leave both empty.');return}setNote('');p.onLoad(w?{...t,window:w}:t,s)};
 const exp=()=>{const b=p.backup();setBk(b);try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/json'}));a.download='nta-backup.json';a.click()}catch(e){}try{navigator.clipboard.writeText(b)}catch(e){}setNote('Backup generated (also copied to clipboard). If no file downloaded, save the text from the box below as a .json file.')};
@@ -218,6 +286,7 @@ ${p.view==='dash'&&p.sess&&p.tests[p.sess.tid]&&html`<div className="w" style=${
 <div style=${dsp('import')}><div className="card"><h3>⏱ Optional Time-Lock Scheduler (IST)</h3><div className="mut">Applies to the next test you load; leave empty for no lock. Use the faint “⚙ admin” toggle on the instructions screen to preview anytime.</div><div className="row" style=${{marginTop:6}}><label>Activation Start<br/><input type="datetime-local" value=${sch.s} onChange=${e=>setSch({...sch,s:e.target.value})} style=${{width:'auto'}}/></label><label>Deactivation End<br/><input type="datetime-local" value=${sch.e} onChange=${e=>setSch({...sch,e:e.target.value})} style=${{width:'auto'}}/></label><button className="btn" onClick=${()=>setSch({s:'',e:''})}>Clear</button></div></div></div>
 ${note&&html`<div className="err">${note}</div>`}
 <div style=${dsp('dash')}><div className="card"><h3>My Tests & History</h3>${rows.length?html`<div className="ov"><table><thead><tr><th>Test</th><th>Best</th><th>Attempts</th><th>Last attempted</th><th>Actions</th></tr></thead><tbody>${rows.map(([id,t])=>{const a=p.hist.filter(h=>h.tid===id);const best=a.length?Math.max(...a.map(h=>h.total)):null;const last=a[a.length-1];return html`<tr key=${id}><td><b>${t.title}</b><br/><span className="mut">${t.pattern} · ${t.durationMinutes} min${t.window?' · scheduled':''}</span></td><td>${best===null?'—':best+'/'+last.max}</td><td>${a.length}</td><td>${last?new Date(last.date).toLocaleString():'—'}</td><td><div className="row"><button className="btn p" onClick=${()=>p.openTest(id)}>${a.length?'Reattempt Test':'Start Test'}</button>${last&&html`<button className="btn" onClick=${()=>p.review(last)}>Review Solutions</button><button className="btn" onClick=${()=>p.pdf(last)}>📄 PDF</button>`}<button className="btn" onClick=${()=>{if(dl===id){p.delTest(id);setDl('')}else setDl(id)}}>${dl===id?'Confirm delete?':'🗑'}</button></div>${a.length>1&&html`<div className="row" style=${{marginTop:4}}>${a.map((h,i)=>html`<button key=${h.id} className="btn" style=${{padding:'2px 6px',fontSize:11}} title=${new Date(h.date).toLocaleString()} onClick=${()=>p.review(h)}>#${i+1}: ${h.total}</button>`)}</div>`}</td></tr>`})}</tbody></table></div>`:html`<div className="mut">No saved tests yet. Load one above – it is saved automatically.</div>`}</div>
+<${AIChat} hist=${p.hist} book=${book}/>
 <div className="card"><h3>Backup & Notebook</h3><div className="row"><button className="btn" onClick=${exp}>Export Backup (.json)</button><label className="btn">Import Backup<input type="file" accept=".json,application/json" hidden onChange=${imp}/></label><button className="btn" onClick=${()=>p.go('nb')}>📓 Mistake Notebook (${book.length})</button></div>
 ${bk&&html`<div style=${{marginTop:6}}><textarea rows="4" value=${bk} onChange=${e=>setBk(e.target.value)}></textarea><button className="btn" style=${{marginTop:4}} onClick=${()=>setNote(p.restore(bk))}>Import from box</button></div>`}</div></div></div>
 ${p.view==='hist'&&html`<div className="w"><div className="card"><h3>Attempt History</h3>${p.hist.length?html`<div className="ov"><table><thead><tr><th>Date</th><th>Test</th><th>#</th><th>Score</th><th>Accuracy</th><th>Time</th><th></th></tr></thead><tbody>${[...p.hist].reverse().map(h=>html`<tr key=${h.id}><td>${new Date(h.date).toLocaleString()}</td><td>${h.title}</td><td>${p.hist.filter(x=>x.tid===h.tid&&x.id<=h.id).length}</td><td>${h.total}/${h.max}</td><td>${h.acc}%</td><td>${fmt(h.taken)}</td><td><div className="row"><button className="btn" onClick=${()=>p.review(h)}>Review Solutions</button><button className="btn p" onClick=${()=>p.pdf(h)}>📄 Analysis PDF</button></div></td></tr>`)}</tbody></table></div>`:html`<div className="mut">No attempts yet.</div>`}</div></div>`}
