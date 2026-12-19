@@ -252,7 +252,7 @@ const histBody=msgs.slice(-10).map(m=>({role:m.r==='user'?'user':'model',parts:[
 const parts=[];if(text)parts.push({text});else parts.push({text:'Solve this question clearly step-by-step and highlight the final answer.'});
 if(pic)parts.push({inline_data:{mime_type:pic.mime,data:pic.data}});
 histBody.push({role:'user',parts});
-const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key.trim())}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:histBody})});
+const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${encodeURIComponent(key.trim())}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:histBody})});
 const data=await res.json();
 if(!res.ok)throw new Error(data.error?.message||'API error '+res.status);
 const reply=data.candidates?.[0]?.content?.parts?.[0]?.text||'No response received.';
