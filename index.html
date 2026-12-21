@@ -368,12 +368,12 @@ return html`<div><div className="iit-hero">
       <button className="btn" style=${{width:'100%',background:'rgba(255,255,255,0.08)',color:'#e2e8f0',border:'1px solid rgba(255,255,255,0.18)'}} onClick=${onGuest}>Continue as Guest (offline)</button>
     </div>
   </div>
-<div style=${{background:'var(--bg)',padding:'36px 20px'}}>
-  <div style=${{maxWidth:'1120px',margin:'0 auto',display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:'14px'}}>
-    ${fs.map(([i,t,d]) => html`<div key=${t} className="card">
-      <div style=${{fontSize:'22px',marginBottom:'6px'}}>${i}</div>
-      <div style=${{fontWeight:700,fontSize:'15px',marginBottom:'4px'}}>${t}</div>
-      <div style=${{fontSize:'13px',opacity:0.8,lineHeight:1.5}}>${d}</div>
+<div style=${{background:'linear-gradient(180deg,#060b16 0%,#0b1222 100%)',padding:'32px 20px',borderTop:'1px solid rgba(255,255,255,0.1)'}}>
+  <div style=${{maxWidth:'1120px',margin:'0 auto',display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:'12px'}}>
+    ${fs.map(([i,t,d]) => html`<div key=${t} className="iit-feat">
+      <div style=${{fontSize:'20px',marginBottom:'6px'}}>${i}</div>
+      <div style=${{fontWeight:700,fontSize:'14px',color:'#fff'}}>${t}</div>
+      <div style=${{fontSize:'12px',color:'rgba(203,213,225,0.88)',marginTop:'3px',lineHeight:1.45}}>${d}</div>
     </div>`)}
   </div>
 </div>
