@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><title>JEE Main & Advanced CBT Portal</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef2f7;--fg:#1d2733;--card:#fff;--bd:#c9d3e0;--pri:#1f5aa6;--pri2:#2f7bd6;--mut:#5b6b7d;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--fg:#e6edf5;--card:#18212b;--bd:#2f3d4d;--pri:#3b82d6;--pri2:#5b9be6;--mut:#9fb0c3;color-scheme:dark}}
@@ -34,6 +36,162 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--bd);paddi
 @media(max-width:800px){.pbtn{display:block;position:fixed;right:8px;bottom:56px;z-index:30}.sb{position:fixed;top:0;right:0;bottom:0;width:min(86vw,320px);background:var(--bg);overflow:auto;transform:translateX(105%);transition:transform .2s;z-index:40;padding:8px;box-shadow:-4px 0 12px rgba(0,0,0,.3)}.sb.open{transform:none}}
 #printRoot{display:none}
 @media print{body>*:not(#printRoot){display:none!important}body{background:#fff!important;color:#000!important}#printRoot{display:block;font:11px/1.45 Arial,sans-serif;color:#000}#printRoot *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#printRoot h1{font-size:20px;margin:0 0 4px}#printRoot h2{font-size:14px;margin:14px 0 6px;border-bottom:2px solid #1f5aa6;padding-bottom:2px;break-after:avoid}#printRoot table{border-collapse:collapse;width:100%}#printRoot th,#printRoot td{border:1px solid #bbb;padding:3px 5px;background:#fff;color:#000;font-size:10px}#printRoot th{background:#e8eef7}.qb{break-inside:avoid;border:1px solid #bbb;border-radius:4px;padding:6px;margin:6px 0}.cg{display:flex;flex-wrap:wrap;gap:8px}.sl{background:#f3f6fb;padding:4px 6px;margin-top:4px}.k4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.k4 div{border:1px solid #bbb;padding:4px 6px;border-radius:4px}.k4 b{font-size:15px;display:block}@page{size:A4;margin:12mm}}
+/* ===== NEXT-LEVEL WEBSITE THEME (Non-Exam UI) ===== */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -18%, rgba(59,130,246,0.18), transparent),
+    radial-gradient(ellipse 55% 40% at 95% 8%, rgba(99,102,241,0.12), transparent);
+}
+h1, h2, h3 {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+  letter-spacing: -0.025em;
+}
+.w { max-width: 1140px; padding: 16px; }
+
+/* Frosted glass cards with soft depth */
+.card {
+  border-radius: 18px !important;
+  padding: 20px !important;
+  border: 1px solid color-mix(in srgb, var(--bd) 65%, transparent) !important;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04) !important;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+:root[data-theme="dark"] .card {
+  background: rgba(18, 25, 36, 0.86) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(148,163,184,0.16) !important;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.38) !important;
+}
+.card:hover { box-shadow: 0 14px 36px rgba(0,0,0,0.12) !important; }
+
+/* Modern gradient buttons */
+.btn {
+  border-radius: 11px !important;
+  font-weight: 600 !important;
+  font-size: 13.5px !important;
+  padding: 9px 15px !important;
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease !important;
+}
+.btn:hover { transform: translateY(-1px); filter: brightness(1.07); }
+.btn:active { transform: translateY(0); }
+.btn.p {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  border: none !important;
+  color: #fff !important;
+  box-shadow: 0 6px 18px rgba(37,99,235,0.35) !important;
+}
+.btn.g {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  border: none !important;
+  color: #fff !important;
+}
+
+/* Polished inputs */
+textarea, select, input[type=text], input[type=email], input[type=password] {
+  border-radius: 11px !important;
+  padding: 11px 13px !important;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+textarea:focus, select:focus, input:focus {
+  outline: none !important;
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.22) !important;
+}
+
+/* Translucent sticky top navbar */
+nav.sticky {
+  background: rgba(10, 15, 28, 0.84) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.09) !important;
+  padding: 10px 16px !important;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.22);
+}
+
+/* === Non-Login IIT Campus Slideshow Hero === */
+@keyframes iitKenBurns {
+  0%   { transform: scale(1.0) translate(0, 0); }
+  100% { transform: scale(1.09) translate(-1%, -1%); }
+}
+.iit-hero {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #060b16;
+  color: #fff;
+}
+.iit-bg-layer {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1.4s ease-in-out;
+  will-change: opacity, transform;
+}
+.iit-bg-layer.active {
+  opacity: 1;
+  animation: iitKenBurns 9s ease-out forwards;
+}
+.iit-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(59,130,246,0.28), transparent 48%),
+    linear-gradient(125deg, rgba(6,11,22,0.88) 0%, rgba(10,18,36,0.68) 52%, rgba(6,11,22,0.86) 100%);
+  z-index: 1;
+}
+.iit-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 20px;
+}
+.iit-glass {
+  background: rgba(12, 19, 34, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 22px;
+  padding: 26px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+}
+.iit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+.iit-dot {
+  width: 7px; height: 7px; border-radius: 999px;
+  background: rgba(255,255,255,0.35);
+  cursor: pointer;
+  transition: all .25s ease;
+  border: none; padding: 0;
+}
+.iit-dot.active { width: 24px; background: #60a5fa; }
+.iit-feat {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 14px;
+  padding: 12px 14px;
+  backdrop-filter: blur(10px);
+}
 </style></head><body><div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -148,21 +306,76 @@ ${err.length>0&&html`<div className="err"><b>Could not load test:</b><ul>${err.m
 <label className="row" style=${{margin:'10px 0'}}><input type="checkbox" checked=${strict} onChange=${e=>setStrict(e.target.checked)}/> <b>Strict Exam Mode (Full-Screen & Tab-Switch Lock)</b></label>
 <button className="btn g" onClick=${()=>onLoad(all[sel],strict)}>Load Selected Test</button></div></div>`}
 
-function Landing({onGuest}){const [mode,setMode]=useState('in');const [em,setEm]=useState('');const [pw,setPw]=useState('');const [err,setErr]=useState('');const [busy,setBusy]=useState(false);
+const IIT_SLIDES = [
+  { name: 'IIT Bombay',    tag: 'Dream big. Build things that matter.',        img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Main_building_in_IIT_Bombay.jpg?width=1600' },
+  { name: 'IIT Delhi',     tag: 'Every tough problem makes you sharper.',       img: 'https://commons.wikimedia.org/wiki/Special:FilePath/IIT_Delhi_Main_Building_2022.jpg?width=1600' },
+  { name: 'IIT Roorkee',   tag: 'Legacy of brilliance since 1847.',             img: 'https://commons.wikimedia.org/wiki/Special:FilePath/ThomasonCollegeOfEngineeringRoorkeeEst1847.jpg?width=1600' },
+  { name: 'IIT Kharagpur', tag: 'Consistency today, campus gates tomorrow.',    img: 'https://commons.wikimedia.org/wiki/Special:FilePath/IIT_Kharagpur_Main_Building.JPG?width=1600' },
+  { name: 'IIT Kanpur',    tag: 'Deep focus beats endless hours.',              img: 'https://commons.wikimedia.org/wiki/Special:FilePath/P.K.kelkar_library_iit_kanpur.jpg?width=1600' },
+  { name: 'IIT Madras',    tag: 'Show up every single day.',                    img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Facade_of_IIT_Madras_(cropped).jpg?width=1600' }
+];
+function Landing({onGuest}){const [mode,setMode]=useState('in');const [em,setEm]=useState('');const [pw,setPw]=useState('');const [err,setErr]=useState('');const [busy,setBusy]=useState(false);const [si, setSi] = useState(0);
+useEffect(() => {
+  const id = setInterval(() => setSi(i => (i + 1) % IIT_SLIDES.length), 7500);
+  return () => clearInterval(id);
+}, []);
+
 const run=async f=>{setErr('');setBusy(true);try{await f()}catch(e){setErr(String(e.code||e.message||e).replace('auth/','').replace(/-/g,' '))}setBusy(false)};
 const fs=[['⏱','Authentic NTA CBT engine','5-state palette, keypad, shortcuts, auto-save'],['☁','Cross-device cloud sync','Tests, attempts & mistakes follow your account'],['📊','Deep analytics','Chapter, type & time-trap breakdowns'],['📄','Analysis PDF','Print-ready report with KaTeX solutions'],['📓','Mistake notebook','Bookmark and revise tricky questions'],['🔒','Scheduled windows','Time-lock tests with admin preview']];
 const inp={background:'var(--card)',color:'var(--fg)',border:'1px solid var(--bd)'};
-return html`<div className="min-h-screen" style=${{background:'var(--bg)'}}>
-<header className="text-white px-6 py-14 text-center" style=${{background:'linear-gradient(135deg,#1f5aa6,#0d3a73)'}}><h1 className="text-3xl md:text-5xl font-extrabold">JEE Main & Advanced CBT Portal</h1><p className="mt-3 text-lg opacity-90">Practice on an authentic NTA-style exam interface. Import any test JSON, track every attempt and fix your mistakes.</p></header>
-<div className="max-w-md mx-auto px-4 -mt-8"><div className="card"><h3>${mode==='in'?'Sign In':'Create Account'}</h3>
-${!auth&&html`<div className="err">Firebase is not configured yet – paste your keys into <code>firebaseConfig</code> at the top of the script. Guest mode works offline meanwhile.</div>`}
-<input type="email" placeholder="Email" value=${em} onChange=${e=>setEm(e.target.value)} className="w-full rounded p-2 mb-2" style=${inp}/>
-<input type="password" placeholder="Password (min 6 chars)" value=${pw} onChange=${e=>setPw(e.target.value)} className="w-full rounded p-2 mb-2" style=${inp}/>
-${err&&html`<div className="err">${err}</div>`}
-<button className="btn p big" disabled=${!auth||busy} onClick=${()=>run(()=>mode==='in'?signInWithEmailAndPassword(auth,em,pw):createUserWithEmailAndPassword(auth,em,pw))}>${mode==='in'?'Sign In':'Create Account'}</button>
-<div className="row" style=${{margin:'8px 0'}}><button className="btn" disabled=${!auth||busy} onClick=${()=>run(()=>signInWithPopup(auth,new GoogleAuthProvider()))}>Continue with Google</button><button className="btn" onClick=${()=>setMode(mode==='in'?'up':'in')}>${mode==='in'?'New here? Sign Up':'Have an account? Sign In'}</button></div>
-<button className="btn" style=${{width:'100%'}} onClick=${onGuest}>Continue as Guest (offline, this device only)</button></div></div>
-<div className="max-w-5xl mx-auto px-4 py-6 grid sm:grid-cols-3 gap-3 text-sm">${fs.map(([i,t,d])=>html`<div key=${t} className="card"><div className="text-2xl">${i}</div><b>${t}</b><div className="mut">${d}</div></div>`)}</div></div>`}
+return html`<div className="iit-hero">
+  ${IIT_SLIDES.map((s, idx) => html`<div key=${s.name} className=${'iit-bg-layer ' + (idx === si ? 'active' : '')} style=${{backgroundImage: `url("${s.img}")`}}/>`)}
+  <div className="iit-overlay"/>
+
+  <div className="iit-content" style=${{display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:'10px'}}>
+    <div style=${{display:'flex',alignItems:'center',gap:'10px'}}>
+      <span style=${{fontSize:'22px'}}>⚡</span>
+      <span style=${{fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:800,fontSize:'18px',letterSpacing:'-0.02em'}}>JEE CBT Portal</span>
+    </div>
+    <div className="iit-badge">
+      <span>🏛</span>
+      <span>${IIT_SLIDES[si].name}</span>
+    </div>
+  </div>
+
+  <div className="iit-content" style=${{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:'28px',alignItems:'center',flex:1}}>
+    <div>
+      <div className="iit-badge" style=${{marginBottom:'14px',background:'rgba(59,130,246,0.22)',borderColor:'rgba(96,165,250,0.4)'}}>
+        🎯 Your Dream Campus Awaits
+      </div>
+      <h1 style=${{fontSize:'clamp(2rem,4.2vw,3.3rem)',lineHeight:1.12,fontWeight:800,margin:'0 0 14px',color:'#fff'}}>
+        Train like it's<br/>exam day.
+      </h1>
+      <p style=${{fontSize:'16px',lineHeight:1.6,color:'rgba(226,232,240,0.9)',maxWidth:'460px',margin:'0 0 20px'}}>
+        “${IIT_SLIDES[si].tag}”
+      </p>
+      <div style=${{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:'10px',marginBottom:'18px'}}>
+        ${fs.map(([i,t,d]) => html`<div key=${t} className="iit-feat">
+          <div style=${{fontSize:'18px',marginBottom:'4px'}}>${i}</div>
+          <div style=${{fontWeight:700,fontSize:'13px',color:'#fff'}}>${t}</div>
+          <div style=${{fontSize:'11.5px',color:'rgba(203,213,225,0.8)',marginTop:'2px'}}>${d}</div>
+        </div>`)}
+      </div>
+      <div style=${{display:'flex',gap:'6px',alignItems:'center'}}>
+        ${IIT_SLIDES.map((s, idx) => html`<button key=${s.name} title=${s.name} className=${'iit-dot ' + (idx === si ? 'active' : '')} onClick=${() => setSi(idx)}/>`)}
+      </div>
+    </div>
+
+    <div className="iit-glass" style=${{maxWidth:'420px',width:'100%',justifySelf:'center'}}>
+      <h3 style=${{margin:'0 0 4px',color:'#fff',fontSize:'22px'}}>${mode==='in'?'Welcome Back':'Create Account'}</h3>
+      <p style=${{margin:'0 0 14px',fontSize:'13px',color:'rgba(203,213,225,0.82)'}}>${mode==='in'?'Sign in to continue your preparation.':'Start syncing your progress & notes.'}</p>
+      ${!auth && html`<div className="err">Firebase is not configured yet.</div>`}
+      <input type="email" placeholder="Email" value=${em} onChange=${e=>setEm(e.target.value)} style=${{width:'100%',marginBottom:'10px',background:'rgba(15,23,42,0.75)',color:'#fff',border:'1px solid rgba(255,255,255,0.18)'}}/>
+      <input type="password" placeholder="Password (min 6 chars)" value=${pw} onChange=${e=>setPw(e.target.value)} style=${{width:'100%',marginBottom:'10px',background:'rgba(15,23,42,0.75)',color:'#fff',border:'1px solid rgba(255,255,255,0.18)'}}/>
+      ${err && html`<div className="err">${err}</div>`}
+      <button className="btn p big" disabled=${!auth||busy} onClick=${()=>run(()=>mode==='in'?signInWithEmailAndPassword(auth,em,pw):createUserWithEmailAndPassword(auth,em,pw))}>${busy?'Please wait…':mode==='in'?'Sign In':'Create Account'}</button>
+      <div className="row" style=${{margin:'10px 0'}}>
+        <button className="btn" style=${{flex:1,background:'rgba(255,255,255,0.12)',color:'#fff',border:'1px solid rgba(255,255,255,0.2)'}} onClick=${()=>setMode(mode==='in'?'up':'in')}>${mode==='in'?'New here? Sign Up':'Have an account? Sign In'}</button>
+      </div>
+      <button className="btn" style=${{width:'100%',background:'rgba(255,255,255,0.08)',color:'#e2e8f0',border:'1px solid rgba(255,255,255,0.18)'}} onClick=${onGuest}>Continue as Guest (offline)</button>
+    </div>
+  </div>
+</div>`;
 function Nav({view,go,user,onLogout,tog}){const tabs=[['dash','Dashboard'],['import','Import Test'],['hist','Attempt History'],['nb','Mistake Notebook']];
 return html`<nav className="sticky top-0 z-40 flex flex-wrap items-center gap-1 px-3 py-2 text-white" style=${{background:'var(--pri)'}}><b className="text-lg mr-3">📝 JEE CBT Portal</b>${tabs.map(([k,n])=>html`<button key=${k} onClick=${()=>go(k)} className=${'px-3 py-1 rounded text-sm '+(view===k?'bg-white/25 font-bold':'hover:bg-white/10')}>${n}</button>`)}<span className="flex-1"></span><button onClick=${tog} title="Dark / Light" className="px-2 py-1 rounded bg-white/20">🌓</button><span className="text-xs bg-white/20 rounded px-2 py-1 mx-1">${user?(user.email||user.name):'Guest'}</span><button className="px-3 py-1 rounded text-sm bg-white/20" onClick=${onLogout}>Logout</button></nav>`}
 function printReport(res,all,cand){
