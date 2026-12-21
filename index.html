@@ -143,8 +143,7 @@ nav.sticky {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 20% 20%, rgba(59,130,246,0.28), transparent 48%),
-    linear-gradient(125deg, rgba(6,11,22,0.88) 0%, rgba(10,18,36,0.68) 52%, rgba(6,11,22,0.86) 100%);
+    linear-gradient(125deg, rgba(6,11,22,0.68) 0%, rgba(10,18,36,0.28) 52%, rgba(6,11,22,0.65) 100%);
   z-index: 1;
 }
 .iit-content {
@@ -323,7 +322,7 @@ useEffect(() => {
 const run=async f=>{setErr('');setBusy(true);try{await f()}catch(e){setErr(String(e.code||e.message||e).replace('auth/','').replace(/-/g,' '))}setBusy(false)};
 const fs=[['⏱','Authentic NTA CBT engine','5-state palette, keypad, shortcuts, auto-save'],['☁','Cross-device cloud sync','Tests, attempts & mistakes follow your account'],['📊','Deep analytics','Chapter, type & time-trap breakdowns'],['📄','Analysis PDF','Print-ready report with KaTeX solutions'],['📓','Mistake notebook','Bookmark and revise tricky questions'],['🔒','Scheduled windows','Time-lock tests with admin preview']];
 const inp={background:'var(--card)',color:'var(--fg)',border:'1px solid var(--bd)'};
-return html`<div className="iit-hero">
+return html`<div><div className="iit-hero">
   ${IIT_SLIDES.map((s, idx) => html`<div key=${s.name} className=${'iit-bg-layer ' + (idx === si ? 'active' : '')} style=${{backgroundImage: `url("${s.img}")`}}/>`)}
   <div className="iit-overlay"/>
 
@@ -349,13 +348,7 @@ return html`<div className="iit-hero">
       <p style=${{fontSize:'16px',lineHeight:1.6,color:'rgba(226,232,240,0.9)',maxWidth:'460px',margin:'0 0 20px'}}>
         “${IIT_SLIDES[si].tag}”
       </p>
-      <div style=${{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:'10px',marginBottom:'18px'}}>
-        ${fs.map(([i,t,d]) => html`<div key=${t} className="iit-feat">
-          <div style=${{fontSize:'18px',marginBottom:'4px'}}>${i}</div>
-          <div style=${{fontWeight:700,fontSize:'13px',color:'#fff'}}>${t}</div>
-          <div style=${{fontSize:'11.5px',color:'rgba(203,213,225,0.8)',marginTop:'2px'}}>${d}</div>
-        </div>`)}
-      </div>
+      
       <div style=${{display:'flex',gap:'6px',alignItems:'center'}}>
         ${IIT_SLIDES.map((s, idx) => html`<button key=${s.name} title=${s.name} className=${'iit-dot ' + (idx === si ? 'active' : '')} onClick=${() => setSi(idx)}/>`)}
       </div>
@@ -375,7 +368,17 @@ return html`<div className="iit-hero">
       <button className="btn" style=${{width:'100%',background:'rgba(255,255,255,0.08)',color:'#e2e8f0',border:'1px solid rgba(255,255,255,0.18)'}} onClick=${onGuest}>Continue as Guest (offline)</button>
     </div>
   </div>
-</div>`;}
+<div style=${{background:'var(--bg)',padding:'36px 20px'}}>
+  <div style=${{maxWidth:'1120px',margin:'0 auto',display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:'14px'}}>
+    ${fs.map(([i,t,d]) => html`<div key=${t} className="card">
+      <div style=${{fontSize:'22px',marginBottom:'6px'}}>${i}</div>
+      <div style=${{fontWeight:700,fontSize:'15px',marginBottom:'4px'}}>${t}</div>
+      <div style=${{fontSize:'13px',opacity:0.8,lineHeight:1.5}}>${d}</div>
+    </div>`)}
+  </div>
+</div>
+</div>`;
+}
 function Nav({view,go,user,onLogout,tog}){const tabs=[['dash','Dashboard'],['import','Import Test'],['hist','Attempt History'],['nb','Mistake Notebook']];
 return html`<nav className="sticky top-0 z-40 flex flex-wrap items-center gap-1 px-3 py-2 text-white" style=${{background:'var(--pri)'}}><b className="text-lg mr-3">📝 JEE CBT Portal</b>${tabs.map(([k,n])=>html`<button key=${k} onClick=${()=>go(k)} className=${'px-3 py-1 rounded text-sm '+(view===k?'bg-white/25 font-bold':'hover:bg-white/10')}>${n}</button>`)}<span className="flex-1"></span><button onClick=${tog} title="Dark / Light" className="px-2 py-1 rounded bg-white/20">🌓</button><span className="text-xs bg-white/20 rounded px-2 py-1 mx-1">${user?(user.email||user.name):'Guest'}</span><button className="px-3 py-1 rounded text-sm bg-white/20" onClick=${onLogout}>Logout</button></nav>`}
 function printReport(res,all,cand){
